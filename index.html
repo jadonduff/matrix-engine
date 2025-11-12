@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Matrix Engine</title>
+
+  <!-- Math font -->
+  <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Math:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- numeric.js for eigen computations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/numeric/1.2.6/numeric.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <h1>Matrix Engine</h1>
+      <div class="controls">
+        <label class="display-toggle">
+          <input type="checkbox" id="displayModeToggle" />
+          <span class="toggle-label">Display: Fraction</span>
+        </label>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: input -->
+      <section class="panel panel-left">
+        <div class="size-controls" aria-hidden="false">
+          <label class="size-label">Size</label>
+          <input id="rowsInput" type="number" min="1" value="2" inputmode="numeric" />
+          <span class="x">×</span>
+          <input id="colsInput" type="number" min="1" value="2" inputmode="numeric" />
+          <button id="resetBtn" title="Reset to default" class="reset-btn">Reset</button>
+        </div>
+
+        <div class="matrix-container">
+          <div class="bracket bracket-left" id="bracketLeft">[</div>
+          <div id="matrixWrap" class="matrix-wrap" aria-label="Matrix input">
+            <!-- matrix grid rendered here -->
+          </div>
+          <div class="bracket bracket-right" id="bracketRight">]</div>
+        </div>
+
+        <div class="hints">
+          <small>
+            Accepts integers, decimals (1.2), fractions (3/4), and complex forms (2+3i)
+            <br/><br/>
+            Space → move to next cell, adding row
+            <br/>
+            Tab → move to next cell, adding column
+            <br/>
+            Delete → moves back
+          </small>
+        </div>
+      </section>
+
+      <!-- Middle: operations -->
+      <section class="panel panel-center">
+        <h2>Operations</h2>
+
+        <div id="rrefPanel" class="op-block">
+          <h3>Reduced Row Echelon Form (RREF)</h3>
+          <div id="rref" class="op-value">—</div>
+        </div>
+
+        <div id="infoPanel" class="op-block">
+          <h3>Information</h3>
+          <div id="dimension" class="op-value">Dimension: —</div>
+          <div id="rank" class="op-value">Rank: —</div>
+          <div id="rowcol" class="op-value">Rows/Columns: —</div>
+        </div>
+
+        <div id="spacesPanel" class="op-block">
+          <h3>Spaces</h3>
+          <div id="rowSpace" class="op-value">Row space basis: —</div>
+          <div id="colSpace" class="op-value">Column space basis: —</div>
+          <div id="nullSpace" class="op-value">Null space basis: —</div>
+          <div id="leftNullSpace" class="op-value">Left nullspace basis: —</div>
+        </div>
+
+        <div id="matrixOps" class="op-block">
+          <h3>Matrix operations</h3>
+          <div id="transpose" class="op-value">Transpose: —</div>
+          <div id="determinant" class="op-value">Determinant: —</div>
+          <div id="inverse" class="op-value">Inverse: —</div>
+          <div id="adjoint" class="op-value">Adjoint (conjugate transpose): —</div>
+          <div id="cofactor" class="op-value">Cofactor matrix: —</div>
+        </div>
+
+        <div id="eigsPanel" class="op-block">
+          <h3>Eigen</h3>
+          <div id="eigenvalues" class="op-value">Eigenvalues: —</div>
+          <div id="eigenvectors" class="op-value">Eigenvectors / eigenspaces: —</div>
+        </div>
+      </section>
+
+      <!-- Right: checks -->
+      <aside class="panel panel-right">
+        <h2>Checks</h2>
+
+        <div class="checks-block">
+          <h3>Sets</h3>
+          <div id="setsGrid" class="badge-grid">
+            <div class="badge set-badge" data-id="N">ℕ</div>
+            <div class="badge set-badge" data-id="Z">ℤ</div>
+            <div class="badge set-badge" data-id="Q">ℚ</div>
+            <div class="badge set-badge" data-id="R">ℝ</div>
+            <div class="badge set-badge" data-id="C">ℂ</div>
+            <div class="badge set-badge" data-id="P">ℙ</div>
+          </div>
+        </div>
+
+        <div class="checks-block">
+          <h3>Includes</h3>
+          <div id="includesGrid" class="badge-grid">
+            <div class="badge incl-badge" data-id="pos">+</div>
+            <div class="badge incl-badge" data-id="neg">−</div>
+            <div class="badge incl-badge" data-id="zero">0</div>
+            <div class="badge incl-badge" data-id="i">i</div>
+          </div>
+        </div>
+
+        <div class="checks-block">
+          <h3>Types</h3>
+          <div id="typesGrid" class="badge-grid types-grid">
+            <div class="badge type-badge" data-id="row">row</div>
+            <div class="badge type-badge" data-id="column">column</div>
+            <div class="badge type-badge" data-id="square">square</div>
+            <div class="badge type-badge" data-id="rect">rectangular</div>
+            <div class="badge type-badge" data-id="diagonal">diagonal</div>
+            <div class="badge type-badge" data-id="scalar">scalar</div>
+            <div class="badge type-badge" data-id="triangular">triangular</div>
+            <div class="badge type-badge" data-id="null">null</div>
+            <div class="badge type-badge" data-id="identity">identity</div>
+            <div class="badge type-badge" data-id="symmetric">symmetric</div>
+            <div class="badge type-badge" data-id="skew">skew-symmetric</div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <small>Matrix Engine - Created by Jadon Duff</small>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
